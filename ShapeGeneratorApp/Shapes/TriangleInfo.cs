@@ -17,7 +17,6 @@ namespace ShapeGeneratorApp.Shapes
 
         public override double GetArea()
         {
-            // Shoelace formula for triangle area
             double x1 = Points[0].X, y1 = Points[0].Y;
             double x2 = Points[1].X, y2 = Points[1].Y;
             double x3 = Points[2].X, y3 = Points[2].Y;

@@ -5,18 +5,47 @@
     Width="1000" Height="700"
     MinWidth="1000" MinHeight="700"
     SizeToContent="Manual">
-    <Grid>
+    <Grid Background="{StaticResource WhiteBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="10">
-            <Button x:Name="GenerateButton" Content="Generate shapes" Width="120" Margin="0,0,10,0" Click="GenerateButton_Click"/>
-            <Button x:Name="ExportButton" Content="Export to JSON" Width="120" Margin="0,0,10,0" Click="ExportButton_Click"/>
-            <Button x:Name="SaveJsonButton" Content="Save JSON to file" Width="140" Click="SaveJsonButton_Click"/>
-        </StackPanel>
-        <Canvas x:Name="DrawingCanvas" Grid.Row="1" Width="600" Height="300" Background="White" HorizontalAlignment="Left" Margin="10,0,0,0"/>
-        <TextBox x:Name="JsonTextBox" Grid.Row="2" Margin="10" Height="60" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" IsReadOnly="True"/>
+
+        
+        <Border Grid.Row="0" Background="{StaticResource PrimaryNavyBrush}" Padding="0,0,0,0" CornerRadius="0,0,32,32" Effect="{x:Null}">
+            <Grid Height="100">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,0,0,0" Grid.Column="0">
+                    <Image Source="Assets/hsbcad_logo.png" Height="60" Margin="32,0,16,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Shape Generator" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Column="1">
+                    <Button x:Name="GenerateButton" Content="Generate Shapes" Width="120" Height="36" Style="{StaticResource RoundedButton}" Click="GenerateButton_Click" Margin="0,0,32,0" FontSize="13"/>
+                    <Button x:Name="ExportButton" Content="Export to JSON" Width="120" Height="36" Style="{StaticResource RoundedButton}" Click="ExportButton_Click" Margin="0,0,32,0" FontSize="13"/>
+                    <Button x:Name="SaveJsonButton" Content="Save JSON" Width="120" Height="36" Style="{StaticResource RoundedButton}" Click="SaveJsonButton_Click" FontSize="13"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        
+        <Border Grid.Row="1" Margin="64,32,64,16" Background="White" CornerRadius="24" 
+                Effect="{DynamicResource DropShadowEffect}" 
+                BorderBrush="#E0E3EA" BorderThickness="1">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,24,0,24">
+                <Canvas x:Name="DrawingCanvas" Width="600" Height="320" Background="{StaticResource WhiteBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0"/>
+            </StackPanel>
+        </Border>
+
+        
+        <Border Grid.Row="2" Margin="64,0,64,32" Background="White" CornerRadius="16" BorderBrush="#E0E3EA" BorderThickness="1">
+            <StackPanel>
+                <TextBlock Text="JSON Output" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryNavyBrush}" Margin="8,8,0,0"/>
+                <TextBox x:Name="JsonTextBox" Style="{StaticResource MinimalTextBox}" Height="60" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" IsReadOnly="True" Background="White" Margin="8,0,8,8"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using ShapeGeneratorApp.Shapes;
-
 namespace ShapeGeneratorApp
 {
     public static class GeometryHelper

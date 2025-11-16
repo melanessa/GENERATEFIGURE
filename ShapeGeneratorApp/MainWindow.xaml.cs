@@ -11,11 +11,10 @@ namespace ShapeGeneratorApp
     public partial class MainWindow : Window
     {
         private const int ShapeCount = 12;
-        private static readonly Size CanvasSize = new Size(600, 300);
-            // Área fija para todas las figuras: 35x35 = 1225 px²
-            private static readonly double MinArea = 1225;
-            private static readonly double MaxArea = 1225;
-        private const double MinShapePadding = 10.0; // separación mínima entre figuras
+        private static readonly Size CanvasSize = new Size(590, 300);
+        private static readonly double MinArea = CanvasSize.Width * CanvasSize.Height * 0.015;
+        private static readonly double MaxArea = CanvasSize.Width * CanvasSize.Height * 0.025;
+        private const double MinShapePadding = 20.0;
         private List<ShapeInfo> _shapes = new();
         private void SaveJsonButton_Click(object sender, RoutedEventArgs e)
         {
@@ -58,7 +57,7 @@ namespace ShapeGeneratorApp
             DrawingCanvas.Children.Clear();
             foreach (var shape in _shapes)
             {
-                UIElement element = CreateShapeElement(shape);
+                UIElement element = CreateShapeElement(shape)!;
                 if (element != null)
                     DrawingCanvas.Children.Add(element);
             }

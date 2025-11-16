@@ -23,62 +23,110 @@ namespace ShapeGeneratorApp
         public IList<ShapeInfo> GenerateShapes(int count, double minPadding = 0)
         {
             var shapes = new List<ShapeInfo>();
-            int tries = 0;
-            while (shapes.Count < count && tries < count * MaxTries)
+            int maxTriesPerShape = 2000;
+            int attempts = 0;
+            while (shapes.Count < count && attempts < count * maxTriesPerShape)
             {
-                var shape = GenerateRandomShape();
-                if (shape == null)
+                ShapeInfo? shape = null;
+                for (int attempt = 0; attempt < maxTriesPerShape; attempt++)
                 {
-                    tries++;
-                    continue;
-                }
-                bool overlaps = false;
-                foreach (var s in shapes)
-                {
-                    if (ShapesTooClose(shape, s, minPadding))
+                    shape = GenerateRandomShapeFullCanvas();
+                    if (shape == null) continue;
+                    bool overlaps = false;
+                    foreach (var s in shapes)
                     {
-                        overlaps = true;
-                        break;
+                        if (ShapesTooClose(shape, s, minPadding))
+                        {
+                            overlaps = true;
+                            break;
+                        }
                     }
+                    if (!overlaps)
+                        break;
+                    shape = null;
                 }
-                if (!overlaps)
-                {
+                if (shape != null)
                     shapes.Add(shape);
-                }
-                tries++;
+                attempts++;
             }
             return shapes;
         }
 
         private bool ShapesTooClose(ShapeInfo a, ShapeInfo b, double minPadding)
         {
-            // Expand bounding box of b by minPadding in all directions
             var boxA = a.GetBoundingBox();
             var boxB = b.GetBoundingBox();
-            boxB.Inflate(minPadding, minPadding);
-            if (!boxA.IntersectsWith(boxB))
-                return false;
-            // If bounding boxes overlap, check real intersection or distance
-            if (a.Intersects(b))
+            boxA.Inflate(minPadding / 2, minPadding / 2);
+            boxB.Inflate(minPadding / 2, minPadding / 2);
+            if (boxA.IntersectsWith(boxB))
                 return true;
-            // If not intersecting, check if distance between closest points < minPadding
-            // (optional, for now just use bounding box + Intersects)
             return false;
         }
 
-        private ShapeInfo? GenerateRandomShape()
+
+
+
+        private ShapeInfo? GenerateRandomShapeFullCanvas()
         {
-            int type = _rand.Next(1, 6); // 1-5
+            int type = _rand.Next(1, 6);
             double area = _minArea + _rand.NextDouble() * (_maxArea - _minArea);
             for (int attempt = 0; attempt < 30; attempt++)
             {
                 switch (type)
                 {
-                    case 1: return TrySquare(area);
-                    case 2: return TryRectangle(area);
-                    case 3: return TryRhombus(area);
-                    case 4: return TryCircle(area);
-                    case 5: return TryTriangle(area);
+                    case 1: // Square
+                    {
+                        double side = Math.Sqrt(area);
+                        if (side > _canvasSize.Width || side > _canvasSize.Height) break;
+                        double x = _rand.NextDouble() * (_canvasSize.Width - side);
+                        double y = _rand.NextDouble() * (_canvasSize.Height - side);
+                        return new SquareInfo(new System.Windows.Point(x, y), side);
+                    }
+                    case 2: // Rectangle
+                    {
+                        double aspect = 1.2 + _rand.NextDouble() * 1.3;
+                        double width = Math.Sqrt(area * aspect);
+                        double height = area / width;
+                        if (width > _canvasSize.Width || height > _canvasSize.Height) break;
+                        double x = _rand.NextDouble() * (_canvasSize.Width - width);
+                        double y = _rand.NextDouble() * (_canvasSize.Height - height);
+                        return new RectangleInfo(new System.Windows.Point(x, y), width, height);
+                    }
+                    case 3: // Rhombus
+                    {
+                        double d1 = Math.Sqrt(2 * area / (1 + _rand.NextDouble() * 2));
+                        double d2 = 2 * area / d1;
+                        if (d1 > _canvasSize.Width || d2 > _canvasSize.Height) break;
+                        double cx = d1 / 2 + _rand.NextDouble() * (_canvasSize.Width - d1);
+                        double cy = d2 / 2 + _rand.NextDouble() * (_canvasSize.Height - d2);
+                        var points = new List<System.Windows.Point>
+                        {
+                            new System.Windows.Point(cx, cy - d2 / 2),
+                            new System.Windows.Point(cx + d1 / 2, cy),
+                            new System.Windows.Point(cx, cy + d2 / 2),
+                            new System.Windows.Point(cx - d1 / 2, cy)
+                        };
+                        return new RhombusInfo(points);
+                    }
+                    case 4: // Circle
+                    {
+                        double radius = Math.Sqrt(area / Math.PI);
+                        if (radius * 2 > _canvasSize.Width || radius * 2 > _canvasSize.Height) break;
+                        double x = radius + _rand.NextDouble() * (_canvasSize.Width - 2 * radius);
+                        double y = radius + _rand.NextDouble() * (_canvasSize.Height - 2 * radius);
+                        return new CircleInfo(new System.Windows.Point(x, y), radius);
+                    }
+                    case 5: // Triangle (equilateral)
+                    {
+                        double side = Math.Sqrt(4 * area / Math.Sqrt(3));
+                        if (side > _canvasSize.Width || side > _canvasSize.Height) break;
+                        double x = side / 2 + _rand.NextDouble() * (_canvasSize.Width - side);
+                        double y = side / (2 * Math.Sqrt(3)) + _rand.NextDouble() * (_canvasSize.Height - side / Math.Sqrt(3));
+                        var p1 = new System.Windows.Point(x, y);
+                        var p2 = new System.Windows.Point(x + side / 2, y + side * Math.Sqrt(3) / 2);
+                        var p3 = new System.Windows.Point(x - side / 2, y + side * Math.Sqrt(3) / 2);
+                        return new TriangleInfo(new List<System.Windows.Point> { p1, p2, p3 });
+                    }
                 }
             }
             return null;
@@ -95,7 +143,6 @@ namespace ShapeGeneratorApp
 
         private RectangleInfo? TryRectangle(double area)
         {
-            // Random aspect ratio between 1.2 and 2.5
             double aspect = 1.2 + _rand.NextDouble() * 1.3;
             double width = Math.Sqrt(area * aspect);
             double height = area / width;
@@ -107,9 +154,9 @@ namespace ShapeGeneratorApp
 
         private RhombusInfo? TryRhombus(double area)
         {
-            // d1 * d2 / 2 = area, pick d1 in [sqrt(2*area/3), sqrt(2*area*3)]
             double d1 = Math.Sqrt(2 * area / (1 + _rand.NextDouble() * 2));
             double d2 = 2 * area / d1;
+            if (d1 > _canvasSize.Width || d2 > _canvasSize.Height) return null;
             double cx = d1 / 2 + _rand.NextDouble() * (_canvasSize.Width - d1);
             double cy = d2 / 2 + _rand.NextDouble() * (_canvasSize.Height - d2);
             var points = new List<Point>
@@ -133,7 +180,6 @@ namespace ShapeGeneratorApp
 
         private TriangleInfo? TryTriangle(double area)
         {
-            // Equilateral triangle for simplicity
             double side = Math.Sqrt(4 * area / Math.Sqrt(3));
             if (side > _canvasSize.Width || side > _canvasSize.Height) return null;
             double x = side / 2 + _rand.NextDouble() * (_canvasSize.Width - side);

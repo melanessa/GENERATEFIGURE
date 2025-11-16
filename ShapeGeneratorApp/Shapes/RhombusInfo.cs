@@ -17,7 +17,6 @@ namespace ShapeGeneratorApp.Shapes
 
         public override double GetArea()
         {
-            // Area = (d1 * d2) / 2, where d1 and d2 are diagonals
             double d1 = (Points[0] - Points[2]).Length;
             double d2 = (Points[1] - Points[3]).Length;
             return (d1 * d2) / 2.0;
